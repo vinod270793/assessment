@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PySpark Assessment Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--spark:#E25822;--spark-dim:#FF7043;--spark-glow:rgba(226,88,34,.18);--bg:#0D0F14;--surface:#161A22;--surface2:#1E2330;--surface3:#252B3A;--border:rgba(255,255,255,.07);--border-bright:rgba(255,255,255,.14);--text:#F0F2F8;--text-dim:#8A92A8;--text-muted:#4A5168;--green:#34D399;--red:#F87171;--blue:#60A5FA;--gold:#FBBF24;--silver:#94A3B8;--bronze:#CD7C41}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--surface)}::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+.screen{display:none;min-height:100vh}.screen.active{display:flex;flex-direction:column}
+
+/* LANDING */
+#screen-landing{align-items:center;justify-content:center;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(226,88,34,.13) 0%,transparent 70%),var(--bg)}
+.landing-card{background:var(--surface);border:1px solid var(--border-bright);border-radius:20px;padding:44px 48px;width:100%;max-width:500px;box-shadow:0 0 80px rgba(226,88,34,.07)}
+.spark-logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.spark-flame{width:40px;height:40px;background:var(--spark);clip-path:polygon(50% 0%,80% 30%,100% 70%,65% 60%,75% 100%,40% 65%,20% 100%,30% 55%,0% 70%,25% 25%)}
+.spark-logo h1{font-size:21px;font-weight:700;letter-spacing:-.5px}.spark-logo h1 span{color:var(--spark)}
+.lc-h2{font-size:26px;font-weight:700;line-height:1.25;margin-bottom:8px}.lc-h2 em{color:var(--spark);font-style:normal}
+.lc-p{color:var(--text-dim);font-size:13.5px;line-height:1.6;margin-bottom:24px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px}
+.info-tile{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.info-tile .lbl{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-family:'JetBrains Mono',monospace}
+.info-tile .val{font-size:18px;font-weight:600}.info-tile .val span{font-size:12px;color:var(--text-dim);font-weight:400;margin-left:2px}
+.ni-wrap label{display:block;font-size:12.5px;color:var(--text-dim);margin-bottom:7px}
+.ni-wrap input{width:100%;background:var(--surface2);border:1.5px solid var(--border-bright);border-radius:10px;padding:13px 15px;font-size:14.5px;color:var(--text);font-family:'Sora',sans-serif;outline:none;transition:border-color .2s;margin-bottom:16px}
+.ni-wrap input:focus{border-color:var(--spark)}.ni-wrap input::placeholder{color:var(--text-muted)}
+.btn-start{width:100%;background:var(--spark);border:none;border-radius:10px;padding:15px;font-size:14.5px;font-weight:600;color:#fff;cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s;letter-spacing:.3px}
+.btn-start:hover{background:#FF6B3D;transform:translateY(-1px);box-shadow:0 8px 24px rgba(226,88,34,.3)}.btn-start:active{transform:translateY(0)}
+.btn-lb-ghost{width:100%;background:transparent;border:1px solid var(--border-bright);border-radius:10px;padding:12px;font-size:13.5px;font-weight:500;color:var(--text-dim);cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s;margin-top:9px}
+.btn-lb-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ASSESSMENT HEADER */
+.assess-header{position:sticky;top:0;z-index:100;background:rgba(13,15,20,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.assess-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:9px}
+.live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.timer-wrap{display:flex;align-items:center;gap:7px}
+.timer{font-family:'JetBrains Mono',monospace;font-size:21px;font-weight:600;color:var(--text);min-width:76px;text-align:center}
+.timer.warn{color:var(--red);animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.prog-txt{font-size:12px;color:var(--text-dim);font-family:'JetBrains Mono',monospace}
+.btn-fs{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:7px 12px;font-size:12px;color:var(--text-dim);cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s}
+.btn-fs:hover{border-color:var(--border-bright);color:var(--text)}
+.btn-submit-hdr{background:var(--spark);border:none;border-radius:8px;padding:8px 18px;font-size:12.5px;font-weight:600;color:#fff;cursor:pointer;font-family:'Sora',sans-serif;transition:background .2s}
+.btn-submit-hdr:hover{background:#FF6B3D}
+.prog-bar-wrap{height:3px;background:var(--surface2)}
+.prog-bar-fill{height:100%;background:var(--spark);transition:width .3s}
+.fs-notice{display:none;background:rgba(226,88,34,.1);border-bottom:1px solid rgba(226,88,34,.25);padding:8px 28px;font-size:12.5px;color:var(--spark);text-align:center}
+.fs-notice.show{display:block}
+
+/* BODY LAYOUT */
+.assess-body{display:flex;flex:1;height:calc(100vh - 63px);overflow:hidden}
+
+/* Q NAV PANEL */
+.q-nav{width:250px;min-width:250px;border-right:1px solid var(--border);background:var(--surface);overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:14px}
+.qn-title{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-muted);font-family:'JetBrains Mono',monospace}
+.q-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.q-dot{aspect-ratio:1;border-radius:6px;border:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:500;color:var(--text-muted);cursor:pointer;transition:all .15s;font-family:'JetBrains Mono',monospace}
+.q-dot:hover{border-color:var(--border-bright);color:var(--text)}
+.q-dot.answered{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.3);color:var(--green)}
+.q-dot.current{border-color:var(--spark);background:var(--spark-glow);color:var(--spark)}
+.ans-count{font-size:12px;color:var(--text-dim)}.ans-count strong{color:var(--text)}
+.legend{display:flex;flex-direction:column;gap:7px}
+.leg-item{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text-dim)}
+.leg-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.ld-c{background:rgba(52,211,153,.25);border:1px solid rgba(52,211,153,.5)}
+.ld-a{background:var(--spark-glow);border:1px solid var(--spark)}
+.ld-u{background:var(--surface2);border:1px solid var(--border)}
+
+/* Q AREA */
+.q-area{flex:1;overflow-y:auto;padding:36px 44px}
+.q-num{font-size:11.5px;font-family:'JetBrains Mono',monospace;color:var(--spark);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.q-text{font-size:16.5px;font-weight:500;line-height:1.65;color:var(--text);margin-bottom:22px}
+.options{display:flex;flex-direction:column;gap:10px}
+.option{display:flex;align-items:flex-start;gap:13px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:15px 18px;cursor:pointer;transition:all .17s}
+.option:hover{border-color:var(--border-bright);background:var(--surface2)}
+.option.selected{border-color:var(--spark);background:var(--spark-glow)}
+.opt-letter{width:27px;height:27px;min-width:27px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;color:var(--text-muted);font-family:'JetBrains Mono',monospace;transition:all .17s}
+.option.selected .opt-letter{background:var(--spark);border-color:var(--spark);color:#fff}
+.opt-text{font-size:13.5px;line-height:1.55;color:var(--text);padding-top:4px}
+.q-btns{display:flex;gap:10px;margin-top:32px;padding-bottom:44px}
+.btn-nav{padding:11px 22px;border-radius:9px;font-size:13.5px;font-weight:500;cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s}
+.btn-prev{background:transparent;border:1px solid var(--border-bright);color:var(--text-dim)}.btn-prev:hover{border-color:var(--text-dim);color:var(--text)}
+.btn-next{background:var(--surface2);border:1px solid var(--border-bright);color:var(--text)}.btn-next:hover{border-color:var(--spark);color:var(--spark)}
+.btn-final{background:var(--spark);border:1px solid var(--spark);color:#fff;padding:11px 26px}.btn-final:hover{background:#FF6B3D}
+
+/* RESULTS */
+#screen-results{overflow-y:auto;padding:36px 28px;align-items:center}
+.res-inner{width:100%;max-width:780px}
+.score-hero{background:var(--surface);border:1px solid var(--border-bright);border-radius:18px;padding:36px;text-align:center;margin-bottom:24px;position:relative;overflow:hidden}
+.score-hero::before{content:'';position:absolute;top:-70px;left:50%;transform:translateX(-50%);width:280px;height:200px;background:radial-gradient(ellipse,rgba(226,88,34,.18) 0%,transparent 70%);pointer-events:none}
+.sh-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-bottom:14px;font-family:'JetBrains Mono',monospace}
+.sh-pct{font-size:68px;font-weight:700;line-height:1;margin-bottom:6px}
+.sh-grade{font-size:14px;font-weight:600;margin-bottom:4px}.sh-sub{font-size:13px;color:var(--text-dim);margin-bottom:22px}
+.sh-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sh-stat{background:var(--surface2);border-radius:10px;padding:14px}
+.sh-stat .sv{font-size:22px;font-weight:700;margin-bottom:3px}.sh-stat .sl{font-size:11.5px;color:var(--text-dim)}
+.res-sec-title{font-size:11.5px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;margin-bottom:14px;margin-top:28px}
+.r-item{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:20px 22px;margin-bottom:12px;border-left:3px solid transparent}
+.r-item.correct{border-left-color:var(--green)}.r-item.wrong{border-left-color:var(--red)}
+.ri-hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.ri-q{font-size:13.5px;font-weight:500;line-height:1.5;flex:1}
+.ri-badge{padding:4px 9px;border-radius:5px;font-size:10.5px;font-weight:600;white-space:nowrap;font-family:'JetBrains Mono',monospace}
+.bc{background:rgba(52,211,153,.12);color:var(--green)}.bw{background:rgba(248,113,113,.12);color:var(--red)}
+.ri-anses{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.ri-ans{font-size:12.5px;display:flex;align-items:flex-start;gap:8px}
+.ans-lbl{font-size:10.5px;font-family:'JetBrains Mono',monospace;min-width:72px;color:var(--text-muted);padding-top:1px}
+.ri-exp{background:var(--surface2);border-radius:9px;padding:12px 15px;font-size:12.5px;color:var(--text-dim);line-height:1.65;border-left:2px solid rgba(96,165,250,.4)}
+.res-btns{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+.btn-home-r{background:var(--spark);border:none;border-radius:9px;padding:13px 24px;font-size:13.5px;font-weight:600;color:#fff;cursor:pointer;font-family:'Sora',sans-serif}
+.btn-lb-r{background:transparent;border:1px solid var(--border-bright);border-radius:9px;padding:13px 24px;font-size:13.5px;font-weight:500;color:var(--text-dim);cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s}.btn-lb-r:hover{border-color:var(--gold);color:var(--gold)}
+
+/* LEADERBOARD */
+#screen-leaderboard{overflow-y:auto;padding:36px 28px;align-items:center}
+.lb-inner{width:100%;max-width:680px}
+.lb-hdr{text-align:center;margin-bottom:32px}
+.lb-hdr h2{font-size:30px;font-weight:700;margin-bottom:6px}.lb-hdr h2 span{color:var(--gold)}
+.lb-hdr p{color:var(--text-dim);font-size:13px}
+.lb-podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:10px;margin-bottom:28px;align-items:flex-end}
+.pod-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 14px;text-align:center}
+.pod-card.p1{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.05)}
+.pod-card.p2{border-color:rgba(148,163,184,.3);background:rgba(148,163,184,.04)}
+.pod-card.p3{border-color:rgba(205,124,65,.35);background:rgba(205,124,65,.04)}
+.pod-rank{font-size:26px;margin-bottom:7px}.pod-name{font-size:13px;font-weight:600;margin-bottom:4px;word-break:break-word}
+.pod-score{font-size:20px;font-weight:700;margin-bottom:2px}.pod-score.gold{color:var(--gold)}.pod-score.silver{color:var(--silver)}.pod-score.bronze{color:var(--bronze)}
+.pod-time{font-size:11.5px;color:var(--text-dim);font-family:'JetBrains Mono',monospace}
+.lb-table{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.lb-row{display:grid;grid-template-columns:46px 1fr 80px 90px;padding:13px 18px;border-bottom:1px solid var(--border);align-items:center;font-size:13.5px}
+.lb-row:last-child{border-bottom:none}
+.lb-row.hdr{background:var(--surface2);font-size:10.5px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;color:var(--text-muted);letter-spacing:.8px}
+.lb-row:not(.hdr):hover{background:var(--surface2)}
+.lb-rank{font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--text-muted)}.lb-rank.t3{color:var(--text)}
+.lb-name{font-weight:500}.lb-score{text-align:right;font-weight:700;font-family:'JetBrains Mono',monospace}
+.lb-time{text-align:right;font-size:11.5px;color:var(--text-dim);font-family:'JetBrains Mono',monospace}
+.pbar{height:3px;background:var(--surface3);border-radius:2px;margin-top:4px}.pfill{height:100%;border-radius:2px;background:var(--spark)}
+.empty-lb{text-align:center;padding:56px 20px;color:var(--text-muted);font-size:14.5px;line-height:1.7}
+.lb-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn-back-lb{background:transparent;border:1px solid var(--border-bright);border-radius:9px;padding:11px 22px;font-size:13px;font-weight:500;color:var(--text-dim);cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s}.btn-back-lb:hover{color:var(--text);border-color:var(--border-bright)}
+.btn-clr{background:transparent;border:1px solid rgba(248,113,113,.25);border-radius:9px;padding:11px 22px;font-size:13px;font-weight:500;color:rgba(248,113,113,.6);cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s}.btn-clr:hover{border-color:var(--red);color:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="screen-landing" class="screen active">
+  <div class="landing-card">
+    <div class="spark-logo">
+      <div class="spark-flame"></div>
+      <h1>Py<span>Spark</span> Assessment</h1>
+    </div>
+    <div class="lc-h2">Intern Certification<br><em>Evaluation 2025</em></div>
+    <p class="lc-p">Test your PySpark knowledge — RDDs, DataFrames, SQL, Window Functions, Optimization & more.</p>
+    <div class="info-grid">
+      <div class="info-tile"><div class="lbl">Questions</div><div class="val">50 <span>MCQ</span></div></div>
+      <div class="info-tile"><div class="lbl">Duration</div><div class="val">60 <span>min</span></div></div>
+      <div class="info-tile"><div class="lbl">Each question</div><div class="val">2 <span>pts</span></div></div>
+      <div class="info-tile"><div class="lbl">Total marks</div><div class="val">100 <span>pts</span></div></div>
+    </div>
+    <div class="ni-wrap">
+      <label>Your full name</label>
+      <input type="text" id="intern-name" placeholder="e.g. Arjun Sharma" maxlength="50"/>
+    </div>
+    <button class="btn-start" onclick="startAssessment()">Start Assessment →</button>
+    <button class="btn-lb-ghost" onclick="showLeaderboard()">🏆 View Leaderboard</button>
+  </div>
+</div>
+
+<!-- ASSESSMENT -->
+<div id="screen-assessment" class="screen">
+  <div class="assess-header">
+    <div class="assess-title"><div class="live-dot"></div>PySpark MCQ Assessment</div>
+    <div class="timer-wrap"><span style="color:var(--spark);font-size:13px">⏱</span><div class="timer" id="timer-display">60:00</div></div>
+    <div class="hdr-right">
+      <span class="prog-txt" id="prog-txt">1 / 50</span>
+      <button class="btn-fs" id="btn-fs" onclick="toggleFS()">⛶ Fullscreen</button>
+      <button class="btn-submit-hdr" onclick="confirmSubmit()">Submit</button>
+    </div>
+  </div>
+  <div class="prog-bar-wrap"><div class="prog-bar-fill" id="prog-bar" style="width:2%"></div></div>
+  <div class="fs-notice" id="fs-notice">Press F11 or click Fullscreen for the best experience.</div>
+  <div class="assess-body">
+    <div class="q-nav">
+      <div class="qn-title">Questions</div>
+      <div class="q-grid" id="q-grid"></div>
+      <div class="ans-count" id="ans-count"><strong>0</strong> of 50 answered</div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot ld-a"></div>Current</div>
+        <div class="leg-item"><div class="leg-dot ld-c"></div>Answered</div>
+        <div class="leg-item"><div class="leg-dot ld-u"></div>Unanswered</div>
+      </div>
+    </div>
+    <div class="q-area" id="q-area"></div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="screen-results" class="screen">
+  <div class="res-inner">
+    <div class="score-hero" id="score-hero"></div>
+    <div class="res-sec-title" style="margin-top:28px">Answer Review & Explanations</div>
+    <div id="results-list"></div>
+    <div class="res-btns">
+      <button class="btn-home-r" onclick="goHome()">↩ New Assessment</button>
+      <button class="btn-lb-r" onclick="showLeaderboard()">🏆 Leaderboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="screen-leaderboard" class="screen">
+  <div class="lb-inner">
+    <div class="lb-hdr"><h2>🏆 <span>Leaderboard</span></h2><p>PySpark Assessment — Intern Rankings</p></div>
+    <div id="lb-podium" class="lb-podium" style="display:none"></div>
+    <div class="lb-table" id="lb-table"></div>
+    <div class="lb-btns">
+      <button class="btn-back-lb" id="btn-back-lb" onclick="handleLbBack()">← Back</button>
+      <button class="btn-clr" onclick="clearLb()">Clear All Data</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS=[
+{q:"Which method is used to initialize a SparkSession in PySpark?",opts:["SparkContext.create()","SparkSession.builder.getOrCreate()","SparkContext.getOrCreate()","Spark.createSession()"],ans:1,exp:"SparkSession is the unified entry point since Spark 2.0. SparkSession.builder.getOrCreate() either creates a new session or returns the existing one, consolidating SparkContext, SQLContext, and HiveContext into a single API."},
+{q:"What does 'lazy evaluation' mean in Apache Spark?",opts:["Spark executes each operation immediately line by line","Spark delays execution until an action is called","Spark evaluates one partition at a time","Spark caches all RDDs in memory on creation"],ans:1,exp:"Lazy evaluation means Spark builds a logical execution plan for transformations but does NOT run them until an action (collect(), count(), show()) is called. This allows the Catalyst optimizer to optimize the entire pipeline before execution."},
+{q:"Which of the following is an ACTION in PySpark?",opts:["map()","filter()","collect()","flatMap()"],ans:2,exp:"Actions trigger actual computation and return results to the driver. collect() is an action that returns all rows to the driver. map(), filter(), flatMap() are lazy transformations that build the DAG without executing it."},
+{q:"What is the key difference between repartition() and coalesce()?",opts:["repartition() only increases; coalesce() only decreases partitions","repartition() can increase or decrease via full shuffle; coalesce() reduces with minimal shuffle","They are functionally identical","coalesce() always increases partitions"],ans:1,exp:"repartition(n) performs a full shuffle and can both increase or decrease partition count. coalesce(n) avoids a full shuffle by merging existing partitions — it's more efficient when reducing partition count. Use coalesce() to reduce; repartition() to increase or balance."},
+{q:"Why is reduceByKey() preferred over groupByKey() for aggregations?",opts:["groupByKey() fails on datasets over 1GB","reduceByKey() reduces data locally per partition before shuffling, sending less data over the network","reduceByKey() always produces fewer output partitions","groupByKey() causes excessive driver memory usage"],ans:1,exp:"reduceByKey() performs a local combine (like a map-side combiner) before the shuffle, dramatically reducing network data transfer. groupByKey() shuffles ALL values for each key to the reducer first without pre-aggregation — it's slower and uses far more memory."},
+{q:"Which PySpark DataFrame method adds or replaces a column?",opts:["addColumn()","insertColumn()","withColumn()","modifyColumn()"],ans:2,exp:"withColumn(colName, expr) returns a new DataFrame with the specified column added or replaced. DataFrames are immutable, so it always creates a new DataFrame. For multiple new columns, prefer select() with all columns — chaining many withColumn() calls can be slow due to repeated plan analysis."},
+{q:"What does the explode() function do in PySpark?",opts:["Splits a string column by a delimiter","Creates one row per element in an array or map column","Flattens all nested struct columns at once","Removes null values from array columns"],ans:1,exp:"explode(col) transforms each element of an array (or each key-value in a map) into a separate row, keeping all other column values unchanged. It's essential for normalizing nested/array data. posexplode() also returns the element's position index."},
+{q:"Which Spark storage level caches data in memory and spills to disk when memory is full?",opts:["MEMORY_ONLY","DISK_ONLY","MEMORY_AND_DISK","OFF_HEAP"],ans:2,exp:"MEMORY_AND_DISK stores partitions in memory first; if memory runs out, partitions spill to disk. MEMORY_ONLY drops partitions that don't fit in memory and recomputes them from source when needed — fine for cheap computations but costly otherwise."},
+{q:"What is a broadcast variable in PySpark?",opts:["A read-only variable efficiently distributed to all executor nodes","A variable for sending log messages from workers to driver","A distributed counter accumulated across executors","A checkpoint saved to HDFS for fault tolerance"],ans:0,exp:"Broadcast variables cache a read-only value on each executor rather than shipping a copy with every task. They're ideal for lookup tables or small DataFrames used in joins, eliminating repeated serialization. Created with sc.broadcast(value) or using the broadcast() function hint."},
+{q:"What is an accumulator in PySpark?",opts:["A variable that workers can only add to, readable only by the driver","A read-only variable cached on each worker node","A counter stored only in driver memory","A variable that tracks partition count during shuffle"],ans:0,exp:"Accumulators are write-only for worker tasks — they can only add to them. Only the driver program can read the final value. Used for distributed counters (error counts, records processed). Note: accumulator updates inside transformations may be unreliable due to re-execution."},
+{q:"Which method registers a DataFrame as a temporary SQL view?",opts:["df.createSQLView('name')","df.createTempView('name')","df.registerTable('name')","spark.createView(df, 'name')"],ans:1,exp:"createTempView('name') registers the DataFrame as a session-scoped temporary table, queryable via spark.sql(). createOrReplaceTempView() is safer as it replaces if already exists. createGlobalTempView() creates a view accessible across sessions via the global_temp database."},
+{q:"What is the difference between map() and flatMap() on an RDD?",opts:["flatMap() returns nested lists; map() flattens them","map() returns one result per element; flatMap() flattens results of a function returning an iterable","They produce identical results","flatMap() automatically filters null values"],ans:1,exp:"map(f) applies f to each element, returning exactly one result per input. flatMap(f) applies f which returns an iterable, then flattens all results into one flat sequence. Classic example: flatMap(lambda x: x.split()) on lines of text returns individual words."},
+{q:"Which join type returns ONLY rows with matching keys in both DataFrames?",opts:["left","right","inner","full outer"],ans:2,exp:"An inner join returns only rows where a matching key exists in both DataFrames. Full outer returns all rows from both sides with nulls where no match. Left join keeps all rows from the left DataFrame; right keeps all from the right."},
+{q:"What does df.cache() do in PySpark?",opts:["Writes the DataFrame permanently to HDFS","Stores the computed DataFrame in memory for faster reuse on subsequent actions","Creates a disk checkpoint truncating the lineage graph","Serializes the DataFrame schema to disk for metadata storage"],ans:1,exp:"cache() marks the DataFrame to be stored in memory (MEMORY_AND_DISK for DataFrames). The first action triggers computation AND caching. Subsequent actions on the same DataFrame reuse cached data without recomputing from source — critical for iterative algorithms."},
+{q:"What is a partition in Apache Spark?",opts:["A physical database table partition","A chunk of data processed in parallel by a single executor task","An HDFS block always equal to 128MB","A named section in a Parquet file"],ans:1,exp:"Partitions are Spark's basic unit of parallelism — each partition is processed by exactly one task on one executor core. More partitions = more parallelism, but too many create excessive task scheduling overhead. Ideal: 2-4 partitions per CPU core in your cluster."},
+{q:"Which save mode REPLACES all existing data at the output path?",opts:["append","overwrite","error (default)","ignore"],ans:1,exp:"'overwrite' deletes all existing data at the path before writing. 'append' adds to existing data. 'error' (default) raises AnalysisException if data exists. 'ignore' silently skips writing if the path already contains data — equivalent to CREATE TABLE IF NOT EXISTS."},
+{q:"What does orderBy() do in PySpark DataFrames?",opts:["Sorts rows within each partition only, without shuffling","Performs a global total sort across ALL partitions via a full shuffle","Sorts rows by the partition key only","Reorders DataFrame columns alphabetically"],ans:1,exp:"orderBy() (also sort()) performs a global sort requiring a full shuffle — all data must be redistributed to produce a totally ordered output. This is very expensive on large data. Use sortWithinPartitions() if only per-partition ordering is needed for performance-sensitive cases."},
+{q:"What is the primary purpose of Window functions in PySpark?",opts:["To filter rows using complex multi-column conditions","To perform calculations across rows related to the current row without collapsing them","To cache a sliding window of streaming data","To partition streaming data into fixed-size time windows"],ans:1,exp:"Window functions compute values over a defined 'window' (PARTITION BY + ORDER BY) without grouping rows together. Unlike groupBy().agg() which collapses rows, window functions add a computed column while keeping every original row. Examples: rank, running totals, lag/lead, moving average."},
+{q:"What is the difference between rank() and dense_rank() window functions?",opts:["They are always identical","rank() leaves gaps after ties; dense_rank() produces consecutive ranks with no gaps","dense_rank() leaves gaps; rank() produces consecutive integers","rank() is for numeric columns; dense_rank() is for string columns"],ans:1,exp:"When two rows tie at position 1: rank() assigns both rank 1 and skips rank 2 — the next row gets rank 3 (gaps appear). dense_rank() assigns both rank 1 and the next row gets rank 2 — no gaps. row_number() always gives a unique sequential number regardless of ties."},
+{q:"What does the lag() window function return?",opts:["Delays execution of the current partition by one step","The column value from a specified number of rows BEFORE the current row in the window","The column value from rows AHEAD of the current row","The moving average of a column looking backwards"],ans:1,exp:"lag(col, offset=1, default=None) returns the value from 'offset' rows before the current row within the window partition. Used for period-over-period change calculations: df.withColumn('prev_sales', lag('sales',1).over(window)). lead() does the opposite — returns future row values."},
+{q:"Which is the correct way to define a UDF in PySpark?",opts:["def my_udf(x): return x.upper()","from pyspark.sql.functions import udf; my_udf = udf(lambda x: x.upper(), StringType())","spark.registerUDF('my_udf', lambda x: x.upper())","df.applyUDF(lambda x: x.upper(), 'col_name')"],ans:1,exp:"UDFs are created by wrapping a Python function with udf(func, returnType). They can also use the @udf decorator. IMPORTANT: UDFs bypass Catalyst optimization and serialize data row-by-row to Python — use Spark's built-in functions (F.upper(), F.regexp_replace()) whenever possible as they are 10-100x faster."},
+{q:"What is the Catalyst optimizer in Apache Spark?",opts:["A caching layer storing frequently computed DataFrame results","The query optimization engine that transforms logical plans into efficient physical execution plans","A shuffle optimization algorithm minimizing data movement","A micro-batch scheduler for Structured Streaming jobs"],ans:1,exp:"Catalyst is Spark SQL's extensible query optimizer. It parses your query into a logical plan, applies rule-based rewrites (predicate pushdown, column pruning, constant folding, join reordering), and uses cost-based optimization to produce an efficient physical plan. It's why DataFrame/SQL is much faster than raw RDDs."},
+{q:"What does df.explain() display?",opts:["The DataFrame schema with column names and data types","The logical and physical execution plans for the DataFrame","Current partition count and estimated partition sizes","Memory and CPU usage statistics for the running job"],ans:1,exp:"explain() prints the query execution plan. explain(True) shows: parsed logical plan → analyzed logical plan → optimized logical plan → physical plan. Look for BroadcastHashJoin (fast) vs SortMergeJoin (shuffle needed), predicate pushdown filters, and exchange (shuffle) nodes to find optimization opportunities."},
+{q:"What is the default value of spark.sql.shuffle.partitions?",opts:["100","10","200","50"],ans:2,exp:"spark.sql.shuffle.partitions defaults to 200 — the number of output partitions after a shuffle (join, groupBy). For small datasets, 200 is too many (use 10-20). For large datasets increase it. In Spark 3.x, Adaptive Query Execution (AQE) can automatically coalesce shuffle partitions, making this less critical."},
+{q:"Which PySpark function replaces null values in a DataFrame?",opts:["df.replaceNull(0)","df.fillna(0) or df.na.fill(0)","df.fill(0)","df.substitute(None, 0)"],ans:1,exp:"fillna(value) or na.fill(value) replaces nulls. Pass a scalar to fill all compatible columns, or a dict for column-specific fills: df.fillna({'age': 0, 'city': 'Unknown'}). The complementary function dropna() / na.drop() removes rows containing any (or specified) null values."},
+{q:"What does the distinct() transformation do in PySpark?",opts:["Selects specific columns from the DataFrame","Removes all completely duplicate rows from the DataFrame","Counts unique values in each column and returns statistics","Filters rows where all column values are non-null"],ans:1,exp:"distinct() returns a new DataFrame with duplicate rows removed — equivalent to SQL SELECT DISTINCT *. It requires a shuffle to compare rows across partitions. dropDuplicates(subset=['col1','col2']) is more flexible — it deduplicates based on specified columns only."},
+{q:"Which file format is most efficient for large-scale analytical workloads in Spark?",opts:["CSV","JSON","Parquet","XML"],ans:2,exp:"Parquet is a columnar storage format offering: column pruning (read only needed columns), predicate pushdown (skip irrelevant row groups), per-column compression, and embedded schema metadata. For typical analytical queries reading a few columns from billions of rows, Parquet can be 10-100x faster than CSV."},
+{q:"What does inferSchema=True do when reading data in PySpark?",opts:["Reads the file without using column headers","Makes Spark scan data to automatically determine column data types","Creates a StructType schema from column names alone","Validates input data against a pre-existing schema definition"],ans:1,exp:"inferSchema=True causes Spark to perform an extra scan of the data to detect column types (distinguishing '42' as IntegerType vs StringType). For production, always provide an explicit StructType schema — it's faster (no extra scan), type-safe, and prevents incorrect inference on dirty or sparse data."},
+{q:"What does partitionBy() do when writing a DataFrame?",opts:["Increases in-memory partitions before the write operation","Organizes output into a directory hierarchy by column values for efficient partition pruning on read","Controls the number of shuffle partitions used during write","Assigns partition keys to specific executor nodes by hash"],ans:1,exp:"df.write.partitionBy('year','month').parquet('path') creates /year=2024/month=01/ directories. On read, Spark's partition pruning skips directories not matching filter predicates (e.g., WHERE year=2024 AND month=01), avoiding reading irrelevant data — critical performance optimization for large data lakes."},
+{q:"How do you run a SQL query on data registered as a temp view in PySpark?",opts:["df.sql('SELECT ...')","spark.sql('SELECT * FROM view_name')","spark.query('SELECT ...')","SparkSQL.run('SELECT ...')"],ans:1,exp:"After df.createTempView('view_name'), execute SQL with spark.sql('SELECT * FROM view_name'). The result is a new DataFrame, allowing you to seamlessly mix the SQL and DataFrame APIs. Temp views are session-scoped and disappear when the SparkSession ends."},
+{q:"What does the col() function return in PySpark?",opts:["A count of non-null values in the named column","A Column object by name, usable in expressions without referencing a specific DataFrame","All values from the column collected to the driver as a list","Converts a column's current data type to StringType"],ans:1,exp:"col('column_name') from pyspark.sql.functions returns a Column object for use in expressions. Unlike df['colname'], col() works without a specific DataFrame reference, making it ideal in reusable transformation functions. F.col('age') > 18 is equivalent to df['age'] > 18 but more portable."},
+{q:"What does the union() operation do in PySpark?",opts:["Joins two DataFrames on a common key column","Combines all rows from two DataFrames with the same schema — like SQL UNION ALL","Returns only rows present in both DataFrames","Merges two DataFrames and automatically removes duplicate rows"],ans:1,exp:"union() stacks rows from two DataFrames with identical schemas (same column count and order). It does NOT remove duplicates — it's UNION ALL. Use .distinct() after for unique rows. Use unionByName() to match columns by name rather than position, safer when column order may differ."},
+{q:"What is a broadcast join in PySpark?",opts:["A join that replicates both DataFrames to all nodes","A join that sends the smaller DataFrame to every executor to avoid shuffling the larger one","A join type designed specifically for streaming DataFrames","A join that evenly distributes partitions across executor nodes"],ans:1,exp:"In a broadcast join, the smaller DataFrame is serialized and sent to every executor node. Each executor performs the join locally without shuffling the larger DataFrame across the network. Control it with the broadcast() hint or spark.sql.autoBroadcastJoinThreshold (default 10MB). Essential for star schema joins."},
+{q:"What does the pivot() function do when used after groupBy()?",opts:["Sorts data by the pivot column in descending order","Rotates unique row values of one column into separate output columns (rows-to-columns)","Converts a wide DataFrame into a long normalized format","Performs a cross join between two DataFrames"],ans:1,exp:"df.groupBy('store').pivot('month').agg(sum('sales')) rotates unique 'month' values (Jan, Feb...) into separate columns with aggregated values. Providing expected values explicitly — pivot('month', ['Jan','Feb','Mar']) — avoids an extra scan to determine distinct values, improving performance."},
+{q:"What is the purpose of the lit() function in PySpark?",opts:["Limits the number of rows returned from a query","Creates a Column object representing a constant literal value","Lists all column names in a DataFrame","Converts column values to string type literals"],ans:1,exp:"lit(value) wraps a constant Python value as a Column object for use in expressions. Example: df.withColumn('status', lit('active')) or df.filter(col('price') > lit(100)). Without lit(), Python scalars can't be combined directly with Column objects in Spark expressions."},
+{q:"What does when().otherwise() implement in PySpark?",opts:["Exception handling inside UDF functions","Conditional if-else logic on column values — equivalent to SQL CASE WHEN THEN ELSE","Row-level filtering based on multiple AND conditions","Chaining multiple groupBy aggregation steps together"],ans:1,exp:"when(condition, true_value).otherwise(false_value) implements SQL CASE WHEN logic on columns. Multiple conditions can be chained: when(col('score')>=90,'A').when(col('score')>=80,'B').otherwise('C'). Without .otherwise(), unmatched rows receive null values."},
+{q:"What is the difference between select() and selectExpr() in PySpark?",opts:["They are completely identical in all scenarios","select() uses Column objects or names; selectExpr() accepts SQL expression strings directly","selectExpr() can only select a single column at a time","select() bypasses Catalyst optimization; selectExpr() uses it"],ans:1,exp:"select(col('age'), col('name')) uses Column objects. selectExpr('age * 2 as double_age', 'upper(name) as upper_name') accepts SQL strings directly — more compact for complex expressions. Both produce the same Catalyst-optimized execution plan. selectExpr is convenient for developers comfortable with SQL syntax."},
+{q:"What does checkpoint() do in PySpark?",opts:["Saves the current query plan configuration for future sessions","Truncates RDD/DataFrame lineage and saves materialized data to reliable storage (HDFS/S3)","Creates a memory snapshot of all active executor caches","Marks a DAG transformation stage as completed"],ans:1,exp:"checkpoint() breaks the lineage chain and saves the DataFrame/RDD to a checkpoint directory (set via sc.setCheckpointDir()). This prevents StackOverflow errors in long iterative algorithms (ML training loops, graph algorithms) where the lineage graph grows unboundedly deep. More reliable than cache() for fault recovery."},
+{q:"Which method writes a DataFrame to Parquet format?",opts:["df.save('path.parquet')","df.write.parquet('path')","df.to_parquet('path')","df.export().parquet('path')"],ans:1,exp:"df.write.parquet('path') uses the DataFrameWriter API. Chain options before: df.write.mode('overwrite').partitionBy('date').parquet('path'). The DataFrameWriter supports: csv(), json(), orc(), parquet(), jdbc(), and format('delta').save() for Delta Lake. Use .option() for format-specific settings."},
+{q:"What does StructType represent in PySpark?",opts:["A Spark Streaming window structure definition","The complete DataFrame schema defined as a list of StructField objects","A nested JSON array data type","A Python class wrapper for complex Spark Row objects"],ans:1,exp:"StructType([StructField('id', IntegerType(), False), StructField('name', StringType(), True)]) defines an explicit DataFrame schema. Third StructField parameter is nullable flag. Explicit schemas avoid inferSchema's extra data scan, ensure correct types on edge cases, and are mandatory for streaming sources."},
+{q:"What does show() do on a DataFrame in PySpark?",opts:["Returns all rows as a Python list of Row dictionaries","Prints the first 20 rows (default) to stdout — it is an action that triggers computation","Saves a data preview to a local file for inspection","Displays schema with column names and data types only"],ans:1,exp:"show(n=20, truncate=True, vertical=False) is an action that triggers computation and displays up to n rows in tabular format to stdout/console. It returns None. Use collect() to get data as Row objects, toPandas() for a Pandas DataFrame, or first()/head() for a single row."},
+{q:"How does dropDuplicates() differ from distinct() in PySpark?",opts:["They are identical — dropDuplicates() is just an alias for distinct()","dropDuplicates(subset=[...]) can deduplicate based on specific columns; distinct() always checks all columns","distinct() is more memory-efficient than dropDuplicates() on large data","dropDuplicates() removes null rows; distinct() only removes fully duplicate non-null rows"],ans:1,exp:"Both remove duplicate rows but distinct() always compares all columns. dropDuplicates(['customer_id']) deduplicates based only on 'customer_id', keeping the first occurrence per customer regardless of other column values. This is crucial for deduplicating records by business key while retaining all columns."},
+{q:"Which of the following is a NARROW transformation?",opts:["groupByKey()","join() on non-pre-partitioned data","map()","reduceByKey()"],ans:2,exp:"Narrow transformations (map, filter, flatMap, mapPartitions, union) operate only within a single partition — no data movement between partitions. Wide transformations (groupByKey, join, distinct, repartition, reduceByKey) require shuffling data across partitions over the network. Narrow transformations are much faster."},
+{q:"What is data skew in Spark and what is the primary remedy?",opts:["Uneven data distribution across partitions causing some tasks to run much longer — remedied by key salting or AQE skew join hints","Incorrect data types inferred during CSV reading — fixed by providing an explicit schema","Memory overflow from large broadcast variables — fixed by reducing the broadcast threshold","Unbalanced CPU allocation across executor nodes — fixed by enabling dynamic resource allocation"],ans:0,exp:"Skew occurs when certain keys dominate (e.g., one value = 80% of data), causing some tasks to take far longer than others. Solutions: key salting (append random prefix to spread load), Spark 3.x AQE Skew Join (automatic detection and splitting of skewed partitions), or processing skewed keys separately."},
+{q:"What does the take(n) action return in PySpark?",opts:["A new DataFrame containing exactly n rows","The first n rows as a Python list of Row objects","n randomly sampled rows from the full DataFrame","Row index positions 1 through n as integers"],ans:1,exp:"take(n) is an action returning the first n rows as a Python list of Row objects. It's more efficient than collect() for small samples since it can stop scanning after finding n rows. For DataFrames, head(n) is equivalent. limit(n) creates a transformed DataFrame; combine with collect() or toPandas() to materialize."},
+{q:"How does Structured Streaming differ from the older DStream API?",opts:["Structured Streaming uses the DataFrame/Dataset API with exactly-once semantics and event-time processing support","DStreams provide stronger exactly-once fault tolerance guarantees than Structured Streaming","Structured Streaming only supports Kafka as a data source","They are functionally identical with different API naming conventions only"],ans:0,exp:"Structured Streaming (Spark 2.x+) treats streams as unbounded DataFrames, reusing the full SQL/DataFrame API for both batch and streaming. It supports exactly-once semantics (with idempotent sinks), event-time watermarking for late data, and stateful operations. DStreams (older) are RDD-based with at-least-once guarantees and no Catalyst optimization."},
+{q:"What does the agg() method do after groupBy() in PySpark?",opts:["Appends rows to the grouped DataFrame result","Applies one or more aggregate functions to each group, returning aggregated results","Automatically generates statistical histograms for each grouped column","Aligns mismatched column data types across all grouped partitions"],ans:1,exp:"df.groupBy('dept').agg(sum('salary').alias('total'), avg('age').alias('avg_age'), count('*').alias('count')) applies multiple aggregations at once — more efficient than separate groupBy calls. agg() also works on an ungrouped DataFrame for global aggregations across the entire dataset."},
+{q:"What does selectExpr('year(hire_date) as hire_year') demonstrate?",opts:["A way to rename columns without any data transformation","Using SQL expression strings to derive transformed columns from existing data in a single compact call","An alternative syntax for defining DataFrame schemas","A window function for partitioning by year values"],ans:1,exp:"selectExpr() accepts SQL expression strings, allowing complex transformations and aliases in a compact form. Equivalent to select(year(col('hire_date')).alias('hire_year')) but more concise for SQL-familiar developers. Both paths produce the same Catalyst-optimized execution plan with identical performance."},
+{q:"When should you use persist() instead of cache() in PySpark?",opts:["They are always identical — persist() is just an alias for cache()","When you need a storage level other than the default (e.g., MEMORY_ONLY, DISK_ONLY, OFF_HEAP, serialized in-memory)","persist() is only for RDDs; cache() is for DataFrames exclusively","persist() always writes to disk; cache() always writes to memory only"],ans:1,exp:"cache() uses the default level (MEMORY_AND_DISK for DataFrames, MEMORY_ONLY for RDDs). Use persist(StorageLevel.MEMORY_ONLY) for CPU-intensive recomputation scenarios where you want to avoid disk spills. Use MEMORY_ONLY_SER for serialized in-memory storage that uses less RAM but more CPU. OFF_HEAP avoids JVM GC overhead."},
+{q:"What is the Tungsten execution engine's main contribution to Spark performance?",opts:["A distributed file system specifically optimized for Spark workloads","Explicit off-heap memory management and whole-stage code generation for reduced GC and CPU efficiency","A real-time query optimizer that replaces Catalyst for streaming workloads","A JDBC connector framework for accessing external relational databases"],ans:1,exp:"Tungsten (Spark 1.4+) manages memory off-heap explicitly (bypassing JVM GC), uses cache-efficient compact binary data formats, and generates bytecode at runtime via whole-stage code generation — compiling entire query stages into a single optimized function. These changes deliver near-native C performance for Spark workloads."},
+{q:"What is the purpose of providing an explicit schema to spark.read?",opts:["To automatically detect and correct data quality issues in the source","To avoid the extra scan that inferSchema requires and ensure correct type mapping","To limit which columns are loaded from the source file","To apply a predicate pushdown filter during the read operation"],ans:1,exp:"spark.read.schema(mySchema).csv('path') avoids inferSchema's extra full-scan, ensures types are correct even for edge cases (empty files, nulls, mixed types), and is mandatory for Structured Streaming sources where schema inference is not supported. Always use explicit schemas in production ETL pipelines."},
+{q:"Which DataFrameReader method reads a JSON file into a PySpark DataFrame?",opts:["spark.load.json('path')","spark.read.json('path')","spark.fromJSON('path')","DataFrame.readJSON('path')"],ans:1,exp:"spark.read.json('path') reads JSON (one JSON object per line by default) into a DataFrame with automatic schema inference. For multi-line JSON, add .option('multiLine', True). The DataFrameReader API is consistent across all formats: spark.read.csv(), spark.read.parquet(), spark.read.orc(), spark.read.jdbc(), etc."}
+];
+
+let currentQ=0,answers=new Array(50).fill(null),timerInterval=null,timeLeft=3600,internName='',startTime=null,fromScreen='home';
+
+function startAssessment(){
+  const el=document.getElementById('intern-name');
+  internName=el.value.trim();
+  if(!internName){el.style.borderColor='var(--red)';el.focus();return;}
+  el.style.borderColor='';
+  answers=new Array(50).fill(null);currentQ=0;timeLeft=3600;startTime=Date.now();
+  showScreen('assessment');buildGrid();renderQ();startTimer();
+  requestFS();document.getElementById('fs-notice').classList.add('show');
+}
+function showScreen(n){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+n).classList.add('active');}
+function goHome(){stopTimer();showScreen('landing');}
+function showLeaderboard(){fromScreen=document.getElementById('screen-results').classList.contains('active')?'results':'home';renderLB();showScreen('leaderboard');}
+function handleLbBack(){fromScreen==='results'?showScreen('results'):goHome();}
+
+function requestFS(){const e=document.documentElement;if(e.requestFullscreen)e.requestFullscreen();else if(e.webkitRequestFullscreen)e.webkitRequestFullscreen();}
+function exitFS(){if(document.exitFullscreen)document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}
+function toggleFS(){if(!document.fullscreenElement&&!document.webkitFullscreenElement)requestFS();else exitFS();}
+document.addEventListener('fullscreenchange',()=>{const b=document.getElementById('btn-fs');if(b)b.textContent=document.fullscreenElement?'⊡ Exit Fullscreen':'⛶ Fullscreen';});
+
+function startTimer(){clearInterval(timerInterval);timerInterval=setInterval(()=>{timeLeft--;updateTimer();if(timeLeft<=0){clearInterval(timerInterval);submitAssessment();}},1000);}
+function stopTimer(){clearInterval(timerInterval);}
+function updateTimer(){const m=Math.floor(timeLeft/60).toString().padStart(2,'0'),s=(timeLeft%60).toString().padStart(2,'0'),el=document.getElementById('timer-display');el.textContent=m+':'+s;el.classList.toggle('warn',timeLeft<=300);}
+function getTimeUsed(){return Math.floor((Date.now()-startTime)/1000);}
+function fmtTime(s){return Math.floor(s/60).toString().padStart(2,'0')+':'+(s%60).toString().padStart(2,'0');}
+
+function buildGrid(){
+  const g=document.getElementById('q-grid');g.innerHTML='';
+  for(let i=0;i<50;i++){const d=document.createElement('div');d.className='q-dot'+(i===0?' current':'');d.textContent=i+1;d.onclick=()=>goToQ(i);g.appendChild(d);}
+}
+function updateGrid(){
+  const dots=document.querySelectorAll('.q-dot');let cnt=0;
+  dots.forEach((d,i)=>{d.className='q-dot';if(answers[i]!==null){d.classList.add('answered');cnt++;}if(i===currentQ)d.classList.add('current');});
+  document.getElementById('ans-count').innerHTML='<strong>'+cnt+'</strong> of 50 answered';
+  document.getElementById('prog-txt').textContent=(currentQ+1)+' / 50';
+  document.getElementById('prog-bar').style.width=((currentQ+1)/50*100)+'%';
+}
+function renderQ(){
+  const q=QUESTIONS[currentQ],L=['A','B','C','D'];
+  let h='<div class="q-num">Question '+(currentQ+1)+' of 50</div>';
+  h+='<div class="q-text">'+q.q+'</div>';
+  h+='<div class="options">';
+  q.opts.forEach((o,i)=>{const s=answers[currentQ]===i?' selected':'';h+='<div class="option'+s+'" onclick="selectAns('+i+')"><div class="opt-letter">'+L[i]+'</div><div class="opt-text">'+o+'</div></div>';});
+  h+='</div><div class="q-btns">';
+  if(currentQ>0)h+='<button class="btn-nav btn-prev" onclick="goToQ('+(currentQ-1)+')">← Prev</button>';
+  if(currentQ<49)h+='<button class="btn-nav btn-next" onclick="goToQ('+(currentQ+1)+')">Next →</button>';
+  if(currentQ===49)h+='<button class="btn-nav btn-final" onclick="confirmSubmit()">Submit Assessment</button>';
+  h+='</div>';
+  document.getElementById('q-area').innerHTML=h;updateGrid();
+}
+function selectAns(i){answers[currentQ]=i;renderQ();}
+function goToQ(i){currentQ=i;renderQ();document.getElementById('q-area').scrollTo(0,0);}
+function confirmSubmit(){
+  const u=answers.filter(a=>a===null).length;
+  if(u>0&&!confirm('You have '+u+' unanswered question(s). Submit anyway?'))return;
+  submitAssessment();
+}
+function submitAssessment(){
+  stopTimer();if(document.fullscreenElement)exitFS();
+  const t=getTimeUsed(),score=answers.reduce((acc,a,i)=>acc+(a===QUESTIONS[i].ans?1:0),0),pct=Math.round(score/50*100);
+  saveLbEntry(internName,score,pct,t);renderResults(score,pct,t);showScreen('results');
+  document.getElementById('screen-results').scrollTo(0,0);
+}
+
+function getGrade(p){if(p>=90)return{l:'Outstanding',c:'var(--green)'};if(p>=75)return{l:'Proficient',c:'var(--blue)'};if(p>=60)return{l:'Developing',c:'var(--gold)'};return{l:'Needs Improvement',c:'var(--red)'};}
+function renderResults(score,pct,t){
+  const g=getGrade(pct),correct=score,wrong=answers.filter((a,i)=>a!==null&&a!==QUESTIONS[i].ans).length,skip=answers.filter(a=>a===null).length;
+  document.getElementById('score-hero').innerHTML=
+    '<div class="sh-label">Your Score — '+internName+'</div>'+
+    '<div class="sh-pct" style="color:'+g.c+'">'+pct+'<span style="font-size:32px">%</span></div>'+
+    '<div class="sh-grade" style="color:'+g.c+'">'+g.l+'</div>'+
+    '<div class="sh-sub">'+score+' / 50 correct &nbsp;·&nbsp; Time: '+fmtTime(t)+'</div>'+
+    '<div class="sh-stats">'+
+    '<div class="sh-stat"><div class="sv" style="color:var(--green)">'+correct+'</div><div class="sl">Correct</div></div>'+
+    '<div class="sh-stat"><div class="sv" style="color:var(--red)">'+wrong+'</div><div class="sl">Wrong</div></div>'+
+    '<div class="sh-stat"><div class="sv" style="color:var(--text-muted)">'+skip+'</div><div class="sl">Skipped</div></div>'+
+    '</div>';
+  const L=['A','B','C','D'];
+  document.getElementById('results-list').innerHTML=QUESTIONS.map((q,i)=>{
+    const ua=answers[i],ok=ua===q.ans,cls=ok?'correct':'wrong';
+    return '<div class="r-item '+cls+'">'+
+      '<div class="ri-hdr"><div class="ri-q"><strong>Q'+(i+1)+'.</strong> '+q.q+'</div>'+
+      '<div class="ri-badge '+(ok?'bc':'bw')+'">'+(ok?'✓ CORRECT':(ua===null?'— SKIPPED':'✗ WRONG'))+'</div></div>'+
+      '<div class="ri-anses">'+
+      (ua!==null&&!ok?'<div class="ri-ans"><span class="ans-lbl">Your ans:</span><span style="color:var(--red)">'+L[ua]+'. '+q.opts[ua]+'</span></div>':'')+
+      '<div class="ri-ans"><span class="ans-lbl">Correct:</span><span style="color:var(--green)">'+L[q.ans]+'. '+q.opts[q.ans]+'</span></div>'+
+      '</div><div class="ri-exp">💡 '+q.exp+'</div></div>';
+  }).join('');
+}
+
+const LB_KEY='pyspark_lb_v2';
+function loadLb(){try{return JSON.parse(localStorage.getItem(LB_KEY))||[];}catch{return[];}}
+function saveLb(d){try{localStorage.setItem(LB_KEY,JSON.stringify(d));}catch{}}
+function saveLbEntry(name,score,pct,t){
+  const d=loadLb();d.push({name,score,pct,timeUsed:t,date:new Date().toLocaleDateString('en-IN')});
+  d.sort((a,b)=>b.pct-a.pct||a.timeUsed-b.timeUsed);saveLb(d.slice(0,30));
+}
+function clearLb(){if(confirm('Clear all leaderboard data? This cannot be undone.')){localStorage.removeItem(LB_KEY);renderLB();}}
+function renderLB(){
+  const data=loadLb(),pod=document.getElementById('lb-podium'),tbl=document.getElementById('lb-table');
+  if(!data.length){pod.style.display='none';tbl.innerHTML='<div class="empty-lb">No assessments completed yet.<br>Complete an assessment to appear here.</div>';return;}
+  if(data.length>=1){
+    pod.style.display='grid';
+    const t=data.slice(0,Math.min(3,data.length));
+    const ord=data.length>=3?[t[1],t[0],t[2]]:data.length===2?[t[1],t[0],null]:[null,t[0],null];
+    const pc=['p2','p1','p3'],md=['🥈','🥇','🥉'],sc=['silver','gold','bronze'];
+    pod.innerHTML=ord.map((e,i)=>!e?'<div></div>':`<div class="pod-card ${pc[i]}"><div class="pod-rank">${md[i]}</div><div class="pod-name">${e.name}</div><div class="pod-score ${sc[i]}">${e.pct}%</div><div class="pod-time">${fmtTime(e.timeUsed)}</div></div>`).join('');
+  }
+  let h='<div class="lb-row hdr"><div class="lb-rank">#</div><div>Intern Name</div><div class="lb-score">Score</div><div class="lb-time">Time Used</div></div>';
+  data.forEach((e,i)=>{
+    const ri=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1),rc=i<3?'t3':'',sc=e.pct>=75?'var(--green)':e.pct>=60?'var(--gold)':'var(--red)';
+    h+=`<div class="lb-row"><div class="lb-rank ${rc}">${ri}</div><div class="lb-name">${e.name}<div class="pbar"><div class="pfill" style="width:${e.pct}%"></div></div></div><div class="lb-score" style="color:${sc}">${e.score}/50</div><div class="lb-time">${fmtTime(e.timeUsed)}</div></div>`;
+  });
+  tbl.innerHTML=h;
+}
+document.getElementById('intern-name').addEventListener('keydown',e=>{if(e.key==='Enter')startAssessment();});
+</script>
+</body>
+</html>
